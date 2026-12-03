@@ -1,0 +1,292 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Petualangan Bilangan Cacah</title>
+
+<style>
+* {box-sizing:border-box}
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:linear-gradient(#91dcff,#e9f8ff);
+  text-align:center;
+  color:#17365d;
+}
+header {
+  background:#14539a;
+  color:white;
+  padding:22px 12px;
+}
+h1 {margin:5px;font-size:25px}
+main {
+  max-width:750px;
+  margin:18px auto;
+  padding:15px;
+}
+.panel {
+  background:white;
+  padding:22px;
+  margin:15px 0;
+  border-radius:18px;
+  box-shadow:0 4px 12px #0002;
+}
+input {
+  padding:13px;
+  width:90%;
+  max-width:350px;
+  margin:7px;
+  border:1px solid #aaa;
+  border-radius:9px;
+  font-size:16px;
+}
+button {
+  background:#ffb52e;
+  border:0;
+  border-radius:12px;
+  padding:13px 20px;
+  margin:7px;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:hover {background:#ff9700}
+.hidden {display:none}
+.city {
+  background:linear-gradient(#75d6ff,#d4f4ff);
+  border-radius:16px;
+  padding:15px;
+  overflow:hidden;
+}
+.robots {
+  display:flex;
+  justify-content:space-around;
+  font-size:42px;
+}
+.robot {
+  animation:move 2s infinite alternate ease-in-out;
+}
+.robot:nth-child(2) {animation-delay:.4s}
+.robot:nth-child(3) {animation-delay:.8s}
+@keyframes move {
+  from {transform:translateX(-12px) rotate(-5deg)}
+  to {transform:translateX(12px) rotate(5deg)}
+}
+.option {
+  display:block;
+  width:100%;
+  background:#e8f3ff;
+  color:#174a83;
+  margin:10px 0;
+}
+#feedback {font-weight:bold;font-size:19px}
+</style>
+</head>
+
+<body>
+<header>
+<h1>🚨 PETUALANGAN BILANGAN CACAH</h1>
+<p>Misi Penyelamatan Kota Bersama Robot!</p>
+</header>
+
+<main>
+<section class="panel" id="awal">
+<h2>Halo, Sahabat Robot! 🤖</h2>
+<p>Masukkan identitasmu sebelum memulai petualangan.</p>
+<input id="nama" placeholder="Nama lengkap siswa">
+<input id="kelas" placeholder="Kelas, contoh: 4A">
+<br>
+<button onclick="mulai()">MULAI PETUALANGAN</button>
+</section>
+
+<section class="panel hidden" id="materi">
+<h2>📚 Yuk, Belajar Bilangan Cacah!</h2>
+<p>Bilangan cacah adalah bilangan yang dimulai dari nol dan dilanjutkan dengan bilangan asli.</p>
+<h3>Contoh: 0, 1, 2, 3, 4, 5, 6, ...</h3>
+<p>Contoh dalam kehidupan sehari-hari:</p>
+<p>🍎 5 buah apel</p>
+<p>🚗 12 mobil</p>
+<p>📚 100 buku</p>
+<h3>Nilai Tempat</h3>
+<p>Contoh bilangan 2.345</p>
+<p>2 ribuan, 3 ratusan, 4 puluhan, 5 satuan.</p>
+<button onclick="mulaiGame()">MULAI GAME 🎮</button>
+</section>
+
+<section class="panel hidden" id="game">
+<div class="city">
+<h2>🏙️ Kota Penyelamatan</h2>
+<div class="robots">
+<div class="robot">🚓</div>
+<div class="robot">🚑</div>
+<div class="robot">🚒</div>
+<div class="robot">🚁</div>
+</div>
+<p>Robot sedang bergerak menyelesaikan misi!</p>
+</div>
+
+<p id="nomor"></p>
+<h2 id="soal"></h2>
+<div id="pilihan"></div>
+<p id="feedback"></p>
+<p id="skor">⭐ Poin: 0</p>
+</section>
+
+<section class="panel hidden" id="hasil">
+<h2>🏆 Misi Selesai!</h2>
+<h3 id="namaHasil"></h3>
+<h2 id="nilai"></h2>
+<p id="predikat"></p>
+<p id="rincian"></p>
+<button onclick="kirim()">SIMPAN HASIL KE GOOGLE SHEETS</button>
+<p id="status"></p>
+<button onclick="location.reload()">MAIN LAGI</button>
+</section>
+</main>
+
+<script>
+const URL_APPS_SCRIPT = "GANTI_DENGAN_URL_APPS_SCRIPT";
+
+const soalData = [
+ ["Bilangan cacah dimulai dari angka ...",["0","1","-1","-2"],0],
+ ["Manakah yang termasuk bilangan cacah?",["-5","-2","8","-1"],2],
+ ["Bilangan setelah 99 adalah ...",["98","100","101","90"],1],
+ ["Nilai angka 4 pada 4.235 adalah ...",["4","40","400","4.000"],3],
+ ["Bilangan terbesar adalah ...",["245","425","254","452"],3],
+ ["Lambang bilangan seratus dua puluh adalah ...",["102","120","210","12"],1],
+ ["Hasil 250 + 150 adalah ...",["300","350","400","450"],2],
+ ["Hasil 500 - 125 adalah ...",["375","385","325","425"],0],
+ ["Angka 6 pada 3.625 menempati tempat ...",["Satuan","Puluhan","Ratusan","Ribuan"],2],
+ ["Bilangan sebelum 1.000 adalah ...",["998","999","1.001","990"],1]
+];
+
+let nama="", kelas="", nomor=0, benar=0;
+let daftar=[];
+
+function tampil(id) {
+ ["awal","materi","game","hasil"].forEach(x =>
+ document.getElementById(x).classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+}
+
+function mulai() {
+ nama=document.getElementById("nama").value.trim();
+ kelas=document.getElementById("kelas").value.trim();
+
+ if(!nama || !kelas) {
+ alert("Isi nama dan kelas terlebih dahulu!");
+ return;
+ }
+ tampil("materi");
+}
+
+function mulaiGame() {
+ nomor=0;
+ benar=0;
+ daftar=[...soalData].sort(()=>Math.random()-.5);
+ tampil("game");
+ tampilSoal();
+}
+
+function tampilSoal() {
+ if(nomor>=daftar.length) {
+ selesai();
+ return;
+ }
+
+ let s=daftar[nomor];
+ document.getElementById("nomor").textContent=
+ "Misi "+(nomor+1)+" dari "+daftar.length;
+ document.getElementById("soal").textContent=s[0];
+ document.getElementById("feedback").textContent="";
+ document.getElementById("skor").textContent="⭐ Poin: "+benar*10;
+
+ let area=document.getElementById("pilihan");
+ area.innerHTML="";
+
+ s[1].forEach((jawaban,i)=>{
+ let b=document.createElement("button");
+ b.className="option";
+ b.textContent=String.fromCharCode(65+i)+". "+jawaban;
+ b.onclick=()=>jawab(i);
+ area.appendChild(b);
+ });
+}
+
+function jawab(pilihan) {
+ let s=daftar[nomor];
+ let tombol=document.querySelectorAll(".option");
+ tombol.forEach(b=>b.disabled=true);
+
+ if(pilihan===s[2]) {
+ benar++;
+ document.getElementById("feedback").textContent="🎉 Hebat! Jawaban benar!";
+ } else {
+ document.getElementById("feedback").textContent=
+ "😊 Belum tepat. Jawaban: "+s[1][s[2]];
+ }
+
+ document.getElementById("skor").textContent="⭐ Poin: "+benar*10;
+
+ setTimeout(()=>{
+ nomor++;
+ tampilSoal();
+ },1200);
+}
+
+function selesai() {
+ tampil("hasil");
+ let nilai=Math.round(benar/daftar.length*100);
+ let predikat=nilai>=90?"Sangat Baik":
+              nilai>=80?"Baik":
+              nilai>=70?"Cukup":"Perlu Bimbingan";
+
+ document.getElementById("namaHasil").textContent=nama+" - "+kelas;
+ document.getElementById("nilai").textContent="Nilai: "+nilai;
+ document.getElementById("predikat").textContent=predikat;
+ document.getElementById("rincian").textContent=
+ "Benar: "+benar+" | Salah: "+(daftar.length-benar);
+
+ window.hasilEvaluasi={
+ nama:nama,
+ kelas:kelas,
+ benar:benar,
+ salah:daftar.length-benar,
+ nilai:nilai,
+ predikat:predikat
+ };
+}
+
+function kirim() {
+ if(!window.hasilEvaluasi) return;
+ if(URL_APPS_SCRIPT.includes("GANTI_DENGAN")) {
+ alert("Masukkan URL Apps Script terlebih dahulu.");
+ return;
+ }
+
+ let form=document.createElement("form");
+ form.method="POST";
+ form.action=URL_APPS_SCRIPT;
+ form.target="pengirim";
+ let input=document.createElement("input");
+ input.type="hidden";
+ input.name="payload";
+ input.value=JSON.stringify(window.hasilEvaluasi);
+ form.appendChild(input);
+
+ let iframe=document.createElement("iframe");
+ iframe.name="pengirim";
+ iframe.style.display="none";
+ document.body.appendChild(iframe);
+ document.body.appendChild(form);
+ form.submit();
+
+ document.getElementById("status").textContent=
+ "Data dikirim ke Google Spreadsheet. Periksa lembar hasil evaluasi.";
+ form.remove();
+}
+</script>
+</body>
+</html>
